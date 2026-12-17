@@ -1,3 +1,4 @@
+# учебная версия API
 import os
 from pathlib import Path
 
