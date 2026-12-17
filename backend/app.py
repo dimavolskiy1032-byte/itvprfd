@@ -1,4 +1,4 @@
-# локальная версия API
+# TaskFlow — учебная версия API
 import os
 from pathlib import Path
 
