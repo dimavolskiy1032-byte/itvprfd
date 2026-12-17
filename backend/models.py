@@ -42,7 +42,6 @@ class Task(db.Model):
     )
 
 
-
 class Comment(db.Model):
     __tablename__ = "comments"
 
@@ -50,7 +49,6 @@ class Comment(db.Model):
     text = db.Column(db.String(300), nullable=False)
     task_id = db.Column(db.Integer, db.ForeignKey("tasks.id"), nullable=False)
     task = db.relationship("Task", back_populates="comments")
-
 
 
 class User(db.Model):

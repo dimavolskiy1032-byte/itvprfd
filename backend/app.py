@@ -1,4 +1,5 @@
 # TaskFlow — учебная версия API
+import logging
 import os
 from pathlib import Path
 
@@ -30,7 +31,26 @@ def init_database():
             connection.close()
 
 
+Path(app.instance_path).mkdir(exist_ok=True)
 init_database()
+log = logging.FileHandler(Path(app.instance_path) / "app.log", encoding="utf-8")
+log.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+app.logger.setLevel(logging.INFO)
+app.logger.addHandler(log)
+app.logger.info("TaskFlow started")
+
+
+@app.errorhandler(404)
+def missing(_):
+    app.logger.info("Route not found")
+    return jsonify(error="not found"), 404
+
+
+@app.errorhandler(500)
+def failed(_):
+    db.session.rollback()
+    app.logger.error("Internal server error")
+    return jsonify(error="internal server error"), 500
 
 
 ALLOWED_STATUSES = ("open", "in_progress", "done")
