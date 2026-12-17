@@ -1,0 +1,13 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<tasks>
+  <task>
+    <id>1</id>
+    <title>Создать репозиторий</title>
+    <status>done</status>
+  </task>
+  <task>
+    <id>2</id>
+    <title>Написать API</title>
+    <status>in_progress</status>
+  </task>
+</tasks>
