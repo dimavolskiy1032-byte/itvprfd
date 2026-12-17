@@ -5,12 +5,15 @@ from pathlib import Path
 from sqlalchemy.exc import IntegrityError
 from flask import Flask, jsonify, request
 
+from auth import auth_bp, bcrypt
 from models import Comment, Project, Task, db
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("TASKFLOW_DB", "sqlite:///taskflow.db")
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db.init_app(app)
+bcrypt.init_app(app)
+app.register_blueprint(auth_bp)
 
 
 def init_database():
