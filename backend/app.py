@@ -1,16 +1,20 @@
 # TaskFlow — учебная версия API
+import logging
 import os
 from pathlib import Path
 
 from sqlalchemy.exc import IntegrityError
 from flask import Flask, jsonify, request
 
+from auth import auth_bp, bcrypt
 from models import Comment, Project, Task, db
 
 app = Flask(__name__)
 app.config["SQLALCHEMY_DATABASE_URI"] = os.getenv("TASKFLOW_DB", "sqlite:///taskflow.db")
 app.config["SQLALCHEMY_TRACK_MODIFICATIONS"] = False
 db.init_app(app)
+bcrypt.init_app(app)
+app.register_blueprint(auth_bp)
 
 
 def init_database():
@@ -27,7 +31,26 @@ def init_database():
             connection.close()
 
 
+Path(app.instance_path).mkdir(exist_ok=True)
 init_database()
+log = logging.FileHandler(Path(app.instance_path) / "app.log", encoding="utf-8")
+log.setFormatter(logging.Formatter("%(asctime)s %(levelname)s %(message)s"))
+app.logger.setLevel(logging.INFO)
+app.logger.addHandler(log)
+app.logger.info("TaskFlow started")
+
+
+@app.errorhandler(404)
+def missing(_):
+    app.logger.info("Route not found")
+    return jsonify(error="not found"), 404
+
+
+@app.errorhandler(500)
+def failed(_):
+    db.session.rollback()
+    app.logger.error("Internal server error")
+    return jsonify(error="internal server error"), 500
 
 
 ALLOWED_STATUSES = ("open", "in_progress", "done")
