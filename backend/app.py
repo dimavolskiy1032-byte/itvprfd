@@ -1,4 +1,4 @@
-# учебная версия API
+# локальная версия API
 import os
 from pathlib import Path
 
